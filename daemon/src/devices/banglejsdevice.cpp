@@ -39,7 +39,6 @@ Amazfish::Features BangleJSDevice::supportedFeatures() const
         | Amazfish::Feature::FEATURE_SCREENSHOT
         // | Amazfish::Feature::FEATURE_FILE_INSTALL
         ;
-
 }
 
 Amazfish::DataTypes BangleJSDevice::supportedDataTypes() const
@@ -457,7 +456,7 @@ void BangleJSDevice::startDownload()
 void BangleJSDevice::requestScreenshot()
 {
     qDebug() << Q_FUNC_INFO;
-    UARTService *uart = qobject_cast<UARTService*>(service(UARTService::UUID_SERVICE_UART));
+    UARTService* uart = qobject_cast<UARTService*>(service(UARTService::UUID_SERVICE_UART));
     if (!uart) {
         return;
     }
@@ -465,7 +464,7 @@ void BangleJSDevice::requestScreenshot()
     uart->tx("\x10g.dump()\n");
 }
 
-void BangleJSDevice::screenshotReceived(const QByteArray &bmp)
+void BangleJSDevice::screenshotReceived(const QByteArray& bmp)
 {
     QString filename = "screenshot_" + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss") + ".bmp";
     QDir pictures(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));

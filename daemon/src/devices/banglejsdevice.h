@@ -106,7 +106,7 @@ private:
     void initialise();
     Q_SLOT void serviceEvent(uint8_t event);
     Q_SLOT void handleRxJson(const QJsonObject &json);
-    Q_SLOT void screenshotReceived(const QByteArray &bmp);
+    Q_SLOT void screenshotReceived(const QByteArray& bmp);
 
     void downloadActivityData();
     void downloadSportsData();
