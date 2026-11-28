@@ -117,6 +117,7 @@ set(SOURCES
 ./src/services/mibandservice.cpp
 ./src/services/mijialywsdservice.cpp
 ./src/services/pebbleservice.cpp
+./src/services/pebbleppogattservice.cpp
 ./src/services/garmin/communicator_v2.cpp
 ./src/services/garmin/garminnotificationhandler.cpp
 ./src/services/garmin/cobscodec.cpp
@@ -276,6 +277,7 @@ set(HEADERS
 ./src/services/mibandservice.h
 ./src/services/mijialywsdservice.h
 ./src/services/pebbleservice.h
+./src/services/pebbleppogattservice.h
 ./src/services/garmin/communicator_v2.h
 ./src/services/garmin/garminnotificationhandler.h
 ./src/services/garmin/cobscodec.h
