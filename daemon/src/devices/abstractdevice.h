@@ -87,6 +87,7 @@ public:
     Q_SIGNAL void message(const QString &text);
     Q_SIGNAL void downloadProgress(int percent);
     Q_SIGNAL void buttonPressed(int presses);
+    Q_SIGNAL void intentRequested(const QString& action, const QStringList& extras);
     Q_SIGNAL void connectionStateChanged();
     Q_SIGNAL void informationChanged(Amazfish::Info key, const QString& val);
     Q_SIGNAL void deviceEvent(Event event);
