@@ -128,6 +128,8 @@ private:
     Q_SLOT void musicChanged();
     Q_SLOT void deviceEvent(AbstractDevice::Event event);
     Q_SLOT void handleButtonPressed(int presses);
+    Q_SLOT void handleIntent(const QString& action, const QStringList& extras);
+    void runCustomScript(const QStringList& args);
     Q_SLOT void onEventTimer();
     Q_SLOT void backgroundActivityStateChanged();
 
