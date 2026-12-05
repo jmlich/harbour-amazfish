@@ -349,7 +349,10 @@ void DeviceInterface::onConnectionStateChanged()
             }
 
             sendBufferedNotifications();
+            m_lastCalendarSync = QDateTime::currentDateTime();
             updateCalendar();
+            // weather and activity that became due while disconnected; after initialise() of the device finishes
+            QTimer::singleShot(0, this, &DeviceInterface::onRefreshTimer);
             m_connectionStateChangedCount++;
         } else {
             //Terminate running operations
@@ -872,6 +875,11 @@ void DeviceInterface::requestManualHeartrate()
 void DeviceInterface::onRefreshTimer()
 {
     //qDebug() << Q_FUNC_INFO;
+
+    // Sync only over a working link. The times stay due, so the sync runs after the next connect.
+    if (connectionState() != "authenticated") {
+        return;
+    }
 
     auto config = AmazfishConfig::instance();
 
