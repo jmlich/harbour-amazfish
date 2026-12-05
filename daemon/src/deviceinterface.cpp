@@ -369,11 +369,12 @@ void DeviceInterface::onNotificationReplyRequested(int notificationId, const QSt
         // Messages' sendMessage is refused for untrusted callers. Send over
         // telepathy-ring instead; the reply still lands in the conversation.
         if (notification->actionInterface(action) == QLatin1String("org.sailfishos.Messages")) {
-            const QStringList args = notification->actionArgs(action);
+            const QVariantList args = notification->actionArgs(action);
             QString number;
-            for (const QString& arg : args) {
-                if (arg.startsWith(QLatin1Char('+'))) {
-                    number = arg;
+            for (const QVariant& arg : args) {
+                const QString value = arg.toString();
+                if (value.startsWith(QLatin1Char('+'))) {
+                    number = value;
                     break;
                 }
             }
