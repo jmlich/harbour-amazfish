@@ -262,7 +262,8 @@ void PinetimeJFDevice::navigationRunning(bool running)
 
 }
 
-void PinetimeJFDevice::navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress)
+void PinetimeJFDevice::navigationNarrative(const QString& flag, const QString& narrative, const QString& manDist,
+    int progress, const QString& street)
 {
     qDebug() << Q_FUNC_INFO;
     InfiniTimeNavService *nav = qobject_cast<InfiniTimeNavService*>(service(InfiniTimeNavService::UUID_SERVICE_NAVIGATION));

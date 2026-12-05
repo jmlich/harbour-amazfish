@@ -36,7 +36,7 @@ void NavigationInterface::connectDaemon()
     connect(iface, SIGNAL(narrativeChanged()), this, SLOT(slot_narrativeChanged()), Qt::UniqueConnection);
     connect(iface, SIGNAL(iconChanged()), this, SLOT(slot_iconChanged()), Qt::UniqueConnection);
     connect(iface, SIGNAL(manDistChanged()), this, SLOT(slot_manDistChanged()), Qt::UniqueConnection);
-
+    connect(iface, SIGNAL(streetChanged()), this, SLOT(slot_streetChanged()), Qt::UniqueConnection);
 }
 
 void NavigationInterface::disconnectDaemon()
@@ -72,7 +72,7 @@ void NavigationInterface::slot_iconChanged()
 
     if (m_icon != reply) {
         m_icon = reply;
-        emit navigationChanged(m_icon, m_narrative, m_manDist, m_progress);
+        emit navigationChanged(m_icon, m_narrative, m_manDist, m_progress, m_street);
     }
 }
 
@@ -88,7 +88,7 @@ void NavigationInterface::slot_manDistChanged()
 
     if (m_manDist != reply) {
         m_manDist = reply;
-        emit navigationChanged(m_icon, m_narrative, m_manDist, m_progress);
+        emit navigationChanged(m_icon, m_narrative, m_manDist, m_progress, m_street);
     }
 }
 
@@ -103,6 +103,21 @@ void NavigationInterface::slot_narrativeChanged()
     qDebug() << Q_FUNC_INFO << reply;
     if (m_narrative != reply) {
         m_narrative = reply;
-        emit navigationChanged(m_icon, m_narrative, m_manDist, m_progress);
+        emit navigationChanged(m_icon, m_narrative, m_manDist, m_progress, m_street);
+    }
+}
+
+void NavigationInterface::slot_streetChanged()
+{
+    if (!iface || !iface->isValid()) {
+        qWarning() << Q_FUNC_INFO << iface;
+        return;
+    }
+    m_progress = iface->property("progress").toInt();
+    QString reply = iface->property("street").toString();
+    qDebug() << Q_FUNC_INFO << reply;
+    if (m_street != reply) {
+        m_street = reply;
+        emit navigationChanged(m_icon, m_narrative, m_manDist, m_progress, m_street);
     }
 }
