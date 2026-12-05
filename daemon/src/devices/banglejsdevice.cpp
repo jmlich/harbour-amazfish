@@ -1102,7 +1102,8 @@ QString BangleJSDevice::activityRecordsToTcx()
             out << "    <LongitudeDegrees>" << record.longitude() << "</LongitudeDegrees>" << endl;
             out << "  </Position>" << endl;
             out << "  <AltitudeMeters>" << record.altitude() << "</AltitudeMeters>" << endl;
-        } else if (record.barometerAltitude() != 0) {
+        } else if (!m_summary.hasBaseLocation() && record.barometerAltitude() != 0) {
+            // barometer only without any GPS; mixed with GPS altitude it makes false ascents
             out << "  <AltitudeMeters>" << record.barometerAltitude() << "</AltitudeMeters>" << endl;
         }
         if (record.heartRate() != 0) {
