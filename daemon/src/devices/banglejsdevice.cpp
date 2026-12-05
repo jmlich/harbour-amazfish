@@ -21,6 +21,10 @@ BangleJSDevice::BangleJSDevice(const QString &pairedName, QObject *parent) : Abs
     connect(this, &QBLEDevice::propertiesChanged, this, &BangleJSDevice::onPropertiesChanged, Qt::UniqueConnection);
 
     m_manager = new QNetworkAccessManager(this);
+
+    m_navigationTimer.setSingleShot(true);
+    m_navigationTimer.setInterval(200);
+    connect(&m_navigationTimer, &QTimer::timeout, this, &BangleJSDevice::sendNavigation);
 }
 
 Amazfish::Features BangleJSDevice::supportedFeatures() const
@@ -276,13 +280,42 @@ AbstractFirmwareInfo *BangleJSDevice::firmwareInfo(const QByteArray &bytes, cons
 
 void BangleJSDevice::navigationRunning(bool running)
 {
-    qDebug() << Q_FUNC_INFO;
-
+    qDebug() << Q_FUNC_INFO << running;
+    if (running) {
+        return; // the first maneuver comes with navigationNarrative()
+    }
+    m_navigationTimer.stop();
+    UARTService* uart = qobject_cast<UARTService*>(service(UARTService::UUID_SERVICE_UART));
+    if (uart && connectionState() == "authenticated") {
+        QJsonObject o;
+        o.insert("t", "nav"); // without instr the watch removes the navigation message
+        uart->txJson(o);
+    }
 }
 
 void BangleJSDevice::navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress)
 {
-    qDebug() << Q_FUNC_INFO;
+    qDebug() << Q_FUNC_INFO << flag << narrative << manDist << progress;
+    // Amazfish calls this for each changed value (text, icon, distance) of one maneuver: send them together
+    auto it = NavigationIconToActionMap.find(flag);
+    m_navigationAction = it != NavigationIconToActionMap.end() ? it->second : QStringLiteral("continue");
+    m_navigationText = narrative;
+    m_navigationDistance = manDist;
+    m_navigationTimer.start();
+}
+
+void BangleJSDevice::sendNavigation()
+{
+    UARTService* uart = qobject_cast<UARTService*>(service(UARTService::UUID_SERVICE_UART));
+    if (!uart || connectionState() != "authenticated") {
+        return;
+    }
+    QJsonObject o; // {t:"nav", instr:"Turn right onto Veveri", distance:"150 m", action:"right"}
+    o.insert("t", "nav");
+    o.insert("instr", m_navigationText);
+    o.insert("distance", m_navigationDistance);
+    o.insert("action", m_navigationAction);
+    uart->txJson(o);
 }
 
 void BangleJSDevice::fetchData(Amazfish::DataTypes dataTypes)
