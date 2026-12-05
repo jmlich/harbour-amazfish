@@ -947,7 +947,7 @@ bool BangleJSDevice::saveSportData() {
         m_summary.addMetaData("minHeartRate", QString::number(minHR), "bpm");
     }
 
-    if (count > 0) {
+    if (!m_activityRecords.isEmpty()) {
         QDir cachelocation = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
         QFile gpxFile, tcxFile;
 
@@ -961,7 +961,8 @@ bool BangleJSDevice::saveSportData() {
             tcxFile.setFileName(cachelocation.absolutePath() + "/" + m_summary.name() + ".tcx");
         }
 
-        if(gpxFile.open(QIODevice::WriteOnly)) {
+        // A GPX trkpt needs lat and lon, so write the GPX only with GPS.
+        if (count > 0 && gpxFile.open(QIODevice::WriteOnly)) {
             qDebug() << "Saving to" << gpxFile.fileName();
             QTextStream stream( &gpxFile );
             stream << activityRecordsToGpx();
@@ -977,7 +978,7 @@ bool BangleJSDevice::saveSportData() {
 
         m_summary.setGPX(tcxFile.fileName());
     }
-    m_summary.setValid(count > 0);
+    m_summary.setValid(!m_activityRecords.isEmpty());
 
     int saved = Database::storeActivitySummary(m_summary);
     if (saved) {
@@ -1101,6 +1102,8 @@ QString BangleJSDevice::activityRecordsToTcx()
             out << "    <LongitudeDegrees>" << record.longitude() << "</LongitudeDegrees>" << endl;
             out << "  </Position>" << endl;
             out << "  <AltitudeMeters>" << record.altitude() << "</AltitudeMeters>" << endl;
+        } else if (record.barometerAltitude() != 0) {
+            out << "  <AltitudeMeters>" << record.barometerAltitude() << "</AltitudeMeters>" << endl;
         }
         if (record.heartRate() != 0) {
             out << "<HeartRateBpm xsi:type=\"HeartRateInBeatsPerMinute_t\"><Value>" << record.heartRate() << "</Value></HeartRateBpm>" << endl;
