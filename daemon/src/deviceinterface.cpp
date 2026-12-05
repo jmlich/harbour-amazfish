@@ -594,7 +594,8 @@ void DeviceInterface::onConnectionStateChanged()
             sendBufferedNotifications();
             m_lastCalendarSync = QDateTime::currentDateTime();
             updateCalendar();
-            onRefreshTimer(); // weather and activity that became due while disconnected
+            // weather and activity that became due while disconnected; after initialise() of the device finishes
+            QTimer::singleShot(0, this, &DeviceInterface::onRefreshTimer);
             m_connectionStateChangedCount++;
         } else {
             //Terminate running operations
