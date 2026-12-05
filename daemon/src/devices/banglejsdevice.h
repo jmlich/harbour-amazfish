@@ -4,6 +4,7 @@
 #include <optional>
 #include <map>
 #include <QObject>
+#include <QTimer>
 #include "abstractdevice.h"
 #include "activitysample.h"
 #include "activitykind.h"
@@ -13,6 +14,110 @@
 class BangleJSDevice : public AbstractDevice
 {
 public:
+    static inline std::map<QString, QString> NavigationIconToActionMap = {
+        // {"Pure Maps icon", "bangle navigation action"}; an icon not listed here gives "continue"
+        // Sources:
+        // - Pure Maps icon names: file names without -black/-white in
+        //   https://github.com/rinigus/pure-maps/tree/master/qml/icons/navigation
+        // - Bangle actions: the arrows showMapMessage() draws in
+        //   https://github.com/espruino/BangleApps/blob/master/apps/messagegui/app.js
+        //   (Gadgetbridge sends the same names: onSetNavigationInfo() in BangleJSDeviceSupport.java,
+        //   https://codeberg.org/Freeyourgadget/Gadgetbridge, service/devices/banglejs)
+        { "arrive", "finish" },
+        { "arrive-left", "finish" },
+        { "arrive-right", "finish" },
+        { "arrive-straight", "finish" },
+        { "away-from-route", "offroute" },
+        { "close", "continue" },
+        { "continue", "continue" },
+        { "continue-left", "left" },
+        { "continue-right", "right" },
+        { "continue-slight-left", "left_slight" },
+        { "continue-slight-right", "right_slight" },
+        { "continue-straight", "continue" },
+        { "continue-uturn", "uturn_left" },
+        { "depart", "continue" },
+        { "depart-left", "left" },
+        { "depart-right", "right" },
+        { "depart-straight", "continue" },
+        { "end-of-road-left", "left" },
+        { "end-of-road-right", "right" },
+        { "ferry", "continue" },
+        { "flag", "continue" },
+        { "fork", "continue" },
+        { "fork-left", "keep_left" },
+        { "fork-right", "keep_right" },
+        { "fork-slight-left", "keep_left" },
+        { "fork-slight-right", "keep_right" },
+        { "fork-straight", "continue" },
+        { "invalid", "continue" },
+        { "invalid-left", "left" },
+        { "invalid-right", "right" },
+        { "invalid-slight-left", "left_slight" },
+        { "invalid-slight-right", "right_slight" },
+        { "invalid-straight", "continue" },
+        { "invalid-uturn", "uturn_left" },
+        { "merge-left", "keep_left" },
+        { "merge-right", "keep_right" },
+        { "merge-slight-left", "keep_left" },
+        { "merge-slight-right", "keep_right" },
+        { "merge-straight", "continue" },
+        { "navigation-start", "continue" },
+        { "new-name-left", "left" },
+        { "new-name-right", "right" },
+        { "new-name-sharp-left", "left_sharp" },
+        { "new-name-sharp-right", "right_sharp" },
+        { "new-name-slight-left", "left_slight" },
+        { "new-name-slight-right", "right_slight" },
+        { "new-name-straight", "continue" },
+        { "notification-left", "left" },
+        { "notification-right", "right" },
+        { "notification-sharp-left", "left_sharp" },
+        { "notification-sharp-right", "right_sharp" },
+        { "notification-slight-left", "left_slight" },
+        { "notification-slight-right", "right_slight" },
+        { "notification-straight", "continue" },
+        { "off-ramp-left", "keep_left" },
+        { "off-ramp-right", "keep_right" },
+        { "off-ramp-slight-left", "keep_left" },
+        { "off-ramp-slight-right", "keep_right" },
+        { "on-ramp-left", "keep_left" },
+        { "on-ramp-right", "keep_right" },
+        { "on-ramp-sharp-left", "keep_left" },
+        { "on-ramp-sharp-right", "keep_right" },
+        { "on-ramp-slight-left", "keep_left" },
+        { "on-ramp-slight-right", "keep_right" },
+        { "on-ramp-straight", "continue" },
+        { "position-unknown-low-signal", "offroute" },
+        { "position-unknown-no-signal", "offroute" },
+        { "rotary", "roundabout_straight" },
+        { "rotary-left", "roundabout_left" },
+        { "rotary-right", "roundabout_right" },
+        { "rotary-sharp-left", "roundabout_left" },
+        { "rotary-sharp-right", "roundabout_right" },
+        { "rotary-slight-left", "roundabout_left" },
+        { "rotary-slight-right", "roundabout_right" },
+        { "rotary-straight", "roundabout_straight" },
+        { "roundabout", "roundabout_straight" },
+        { "roundabout-left", "roundabout_left" },
+        { "roundabout-right", "roundabout_right" },
+        { "roundabout-sharp-left", "roundabout_left" },
+        { "roundabout-sharp-right", "roundabout_right" },
+        { "roundabout-slight-left", "roundabout_left" },
+        { "roundabout-slight-right", "roundabout_right" },
+        { "roundabout-straight", "roundabout_straight" },
+        { "turn-left", "left" },
+        { "turn-right", "right" },
+        { "turn-sharp-left", "left_sharp" },
+        { "turn-sharp-right", "right_sharp" },
+        { "turn-slight-left", "left_slight" },
+        { "turn-slight-right", "right_slight" },
+        { "turn-straight", "continue" },
+        { "updown", "continue" },
+        { "uturn", "uturn_left" },
+        { "wrong-direction", "offroute" },
+    };
+
     static inline std::map<QString, QString> AppToIconMap = {
         // {"ubuntu/SFOS name", "bangle name"}
         // Sources:
@@ -135,6 +240,12 @@ private:
     bool saveSportData();
     QString activityRecordsToGpx();
     QString activityRecordsToTcx();
+
+    QTimer m_navigationTimer; // merges the calls for one maneuver
+    QString m_navigationAction;
+    QString m_navigationText;
+    QString m_navigationDistance;
+    void sendNavigation();
 
     QNetworkAccessManager *m_manager;
     void networkReply();
