@@ -529,7 +529,8 @@ void DeviceInterface::onRingingChanged()
 #if defined(MER_EDITION_SAILFISH) || defined(UUITK_EDITION)
     qDebug() << Q_FUNC_INFO << m_voiceCallController.ringing();
 
-    if (!m_device) {
+    // Without a link the call message is only dropped by the watch transport
+    if (!m_device || m_device->connectionState() != "authenticated") {
         return;
     }
 
