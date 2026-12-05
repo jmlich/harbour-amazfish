@@ -52,7 +52,7 @@ static const double DefaultMaxSpeed = 50;
 
 static const double MinGpsStepMeters = 5;
 static const double StrideFactor = 0.43; // stride = 0.43 x height, as Gadgetbridge
-static const qint64 SpeedWindowMsecs = 30000;
+static const qint64 SpeedWindowMsecs = 60000;
 static const qint64 MaxGapMsecs = 30000;
 static const double BarometerThresholdMeters = 2;
 static const double GpsThresholdMeters = 10;
@@ -234,7 +234,7 @@ QList<WorkoutMetrics::DistancePoint> WorkoutMetrics::stepsDistance() const
     return distance;
 }
 
-// The best average speed over 30 s, so one bad GPS pair does not count.
+// The best average speed over 60 s, so one GPS jump or catch-up does not count.
 double WorkoutMetrics::maxSpeed(const QList<DistancePoint>& distance) const
 {
     double best = 0;
