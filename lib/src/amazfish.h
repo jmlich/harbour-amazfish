@@ -23,7 +23,8 @@ public:
         FEATURE_BUTTON_ACTION = 256,
         FEATURE_SCREENSHOT = 512,
         FEATURE_FILE_INSTALL = 1024,
-        FEATURE_SPO2 = 2048
+        FEATURE_SPO2 = 2048,
+        FEATURE_NOTIFICATIONREPLIES = 8192
     };
     Q_ENUM(Feature)
     Q_DECLARE_FLAGS(Features, Feature);
@@ -94,6 +95,8 @@ public:
         QString summary;
         QString body;
         QStringList actions; // labels of the actions the watch can invoke
+        // Whether the app on the phone accepts a text reply to this notification.
+        bool canReply = false;
 
         QVariantMap toQVariantMap() const {
             QVariantMap map;
@@ -103,6 +106,7 @@ public:
             map["summary"] = summary;
             map["body"] = body;
             map["actions"] = actions;
+            map["canReply"] = canReply;
             return map;
         }
 
@@ -114,6 +118,7 @@ public:
             n.summary = map.value("summary").toString();
             n.body = map.value("body").toString();
             n.actions = map.value("actions").toStringList();
+            n.canReply = map.value("canReply").toBool();
             return n;
         }
     };

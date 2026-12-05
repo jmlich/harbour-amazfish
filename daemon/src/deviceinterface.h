@@ -2,10 +2,11 @@
 #ifndef DEVICEINTERFACE_H
 #define DEVICEINTERFACE_H
 
+#include <QHash>
 #include <QObject>
-#include <QtSql/QtSql>
 #include <QQueue>
 #include <QTimer>
+#include <QtSql/QtSql>
 
 #ifdef MER_EDITION_SAILFISH
 #include <keepalive/backgroundactivity.h>
@@ -145,12 +146,18 @@ private:
     Q_SLOT void dismissNotification(quint32 id);
     Q_SLOT void openNotification(quint32 id);
     Q_SLOT void invokeNotificationAction(quint32 id, int action);
+    Q_SLOT void onNotificationReplyRequested(int notificationId, const QString& text);
+    Q_SLOT void notifyReplyFailed(const QString& context, const QString& error);
     Q_SLOT void handleButtonPressed(int presses);
     Q_SLOT void onEventTimer();
     Q_SLOT void backgroundActivityStateChanged();
 
     void sendBufferedNotifications();
     void scheduleNextEvent();
+#ifdef UUITK_EDITION
+    void sendSmsReply(int notificationId, const QString& context, const QString& summary,
+        const QString& text);
+#endif
 
     //Watchfish
     watchfish::MusicController m_musicController;
@@ -165,6 +172,12 @@ private:
 
     //Notifications
     QQueue<Amazfish::WatchNotification> m_notificationBuffer;
+#ifdef UUITK_EDITION
+    // Lomiri expires notifications long before a reply typed on the watch
+    // arrives. SMS replies only need the sender number, so keep the summaries.
+    QHash<uint, QString> m_smsSummaries;
+    QQueue<uint> m_smsSummaryIds;
+#endif
 
     //Database
     void setupDatabase();

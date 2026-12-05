@@ -128,6 +128,9 @@ void BangleJSDevice::sendAlert(const Amazfish::WatchNotification &notification)
         }
         o.insert("actions", actions);
     }
+    if (notification.canReply) {
+        o.insert("reply", true); // the Messages app shows Reply only with this
+    }
     uart->txJson(o);
 }
 
@@ -635,6 +638,17 @@ void BangleJSDevice::handleRxJson(const QJsonObject &json)
             emit openNotification(json.value("id").toInt());
         } else if (json.value("n").toString() == "INVOKE_ACTION") {
             emit invokeNotificationAction(json.value("id").toInt(), json.value("action").toInt());
+        } else if (json.value("n").toString() == "REPLY") {
+            int id = json.value("id").toInt();
+            QString text = json.value("msg").toString();
+            // The messagegui app sends the same reply twice, send it only once
+            if (id == m_lastReplyId && text == m_lastReplyText) {
+                qDebug() << "Same reply again, ignored";
+                return;
+            }
+            m_lastReplyId = id;
+            m_lastReplyText = text;
+            emit notificationReplyRequested(id, text);
         }
     } else if (t == "actfetch") {
         int sample_count = json.value("count").toInt();
