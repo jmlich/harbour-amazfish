@@ -202,7 +202,8 @@ void AbstractDevice::navigationRunning(bool running)
     Q_UNUSED(running);
 }
 
-void AbstractDevice::navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress)
+void AbstractDevice::navigationNarrative(const QString& flag, const QString& narrative, const QString& manDist,
+    int progress, const QString& street)
 {
     Q_UNUSED(flag)
     Q_UNUSED(narrative)

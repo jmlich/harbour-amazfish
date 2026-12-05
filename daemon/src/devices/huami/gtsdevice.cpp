@@ -305,7 +305,8 @@ void GtsDevice::navigationRunning(bool running)
     }
 }
 
-void GtsDevice::navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress)
+void GtsDevice::navigationNarrative(const QString& flag, const QString& narrative, const QString& manDist,
+    int progress, const QString& street)
 {
     Q_UNUSED(flag)
     setMusicStatus(m_navigationRunning, narrative, "", manDist, 1000, progress * 10);

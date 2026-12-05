@@ -319,13 +319,15 @@ void BangleJSDevice::navigationRunning(bool running)
     }
 }
 
-void BangleJSDevice::navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress)
+void BangleJSDevice::navigationNarrative(const QString& flag, const QString& narrative, const QString& manDist,
+    int progress, const QString& street)
 {
-    qDebug() << Q_FUNC_INFO << flag << narrative << manDist << progress;
+    qDebug() << Q_FUNC_INFO << flag << narrative << manDist << progress << street;
     // Amazfish calls this for each changed value (text, icon, distance) of one maneuver: send them together
     auto it = NavigationIconToActionMap.find(flag);
     m_navigationAction = it != NavigationIconToActionMap.end() ? it->second : QStringLiteral("continue");
-    m_navigationText = narrative;
+    // the watch shows instr on one line: the street fits, the sentence of Pure Maps does not
+    m_navigationText = street.isEmpty() ? narrative : street;
     m_navigationDistance = manDist;
     m_navigationTimer.start();
 }

@@ -1058,17 +1058,19 @@ void DeviceInterface::navigationRunningChanged(bool running)
     }
 }
 
-void DeviceInterface::navigationChanged(const QString &icon, const QString &narrative, const QString &manDist, int progress)
+void DeviceInterface::navigationChanged(const QString& icon, const QString& narrative, const QString& manDist,
+    int progress, const QString& street)
 {
     qDebug() << Q_FUNC_INFO << "enabled: " << AmazfishConfig::instance()->appNavigationNotification()
-             << icon << narrative << manDist << progress << m_device;
+             << icon << narrative << manDist << progress << street << m_device;
 
     if (m_device && AmazfishConfig::instance()->appNavigationNotification()) {
 
         if (AmazfishConfig::instance()->appTransliterate()) {
-            m_device->navigationNarrative(icon, Transliterator::convert( narrative ), manDist, progress);
+            m_device->navigationNarrative(icon, Transliterator::convert(narrative), manDist, progress,
+                Transliterator::convert(street));
         } else {
-            m_device->navigationNarrative(icon, narrative, manDist, progress);
+            m_device->navigationNarrative(icon, narrative, manDist, progress, street);
         }
 
     }

@@ -194,7 +194,8 @@ void HuamiDevice::navigationRunning(bool running)
     sendAlert(n);
 }
 
-void HuamiDevice::navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress)
+void HuamiDevice::navigationNarrative(const QString& flag, const QString& narrative, const QString& manDist,
+    int progress, const QString& street)
 {
     Q_UNUSED(flag)
 
