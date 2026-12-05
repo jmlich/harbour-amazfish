@@ -57,6 +57,7 @@ DeviceInterface::DeviceInterface()
         connect(m_device, &AbstractDevice::downloadProgress, this, &DeviceInterface::downloadProgress, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::operationRunningChanged, this, &DeviceInterface::operationRunningChanged, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::buttonPressed, this, &DeviceInterface::handleButtonPressed, Qt::UniqueConnection);
+        connect(m_device, &AbstractDevice::intentRequested, this, &DeviceInterface::handleIntent, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::informationChanged, this, &DeviceInterface::slot_informationChanged, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::deviceEvent, this, &DeviceInterface::deviceEvent, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::notificationReplyRequested, this,
@@ -226,6 +227,7 @@ QString DeviceInterface::pair(const QString &name, const QString &deviceType, co
         connect(m_device, &AbstractDevice::downloadProgress, this, &DeviceInterface::downloadProgress, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::operationRunningChanged, this, &DeviceInterface::operationRunningChanged, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::buttonPressed, this, &DeviceInterface::handleButtonPressed, Qt::UniqueConnection);
+        connect(m_device, &AbstractDevice::intentRequested, this, &DeviceInterface::handleIntent, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::informationChanged, this, &DeviceInterface::slot_informationChanged, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::deviceEvent, this, &DeviceInterface::deviceEvent, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::notificationReplyRequested, this,
@@ -811,17 +813,32 @@ void DeviceInterface::handleButtonPressed(int presses)
         } else if (action == "action-vol-down"){
             m_musicController.volumeDown();
         } else if (action == "action-custom"){
-            //Run custom script in ~/harbour-amazfish-scirpt.sh and pass in press count
-            QString fileName = QDir::homePath() + "/harbour-amazfish-script.sh";
-            if (QFile::exists(fileName)) {
-                if (!QProcess::startDetached("/bin/sh", QStringList{fileName,QString::number(presses)})) {
-                    qDebug() << "Failed to run" << fileName;
-                }
-            } else {
-                qDebug() << fileName <<  "does not exist";
-            }
+            runCustomScript(QStringList { QString::number(presses) });
         }
         emit buttonPressed(presses);
+    }
+}
+
+void DeviceInterface::handleIntent(const QString& action, const QStringList& extras)
+{
+    qDebug() << Q_FUNC_INFO << action << extras;
+
+    if (!AmazfishConfig::instance()->appAllowIntents()) {
+        qDebug() << "Intents are not allowed in the settings";
+        return;
+    }
+    runCustomScript(QStringList { "intent", action } + extras);
+}
+
+void DeviceInterface::runCustomScript(const QStringList& args)
+{
+    QString fileName = QDir::homePath() + "/harbour-amazfish-script.sh";
+    if (QFile::exists(fileName)) {
+        if (!QProcess::startDetached("/bin/sh", QStringList { fileName } + args)) {
+            qDebug() << "Failed to run" << fileName;
+        }
+    } else {
+        qDebug() << fileName << "does not exist";
     }
 }
 

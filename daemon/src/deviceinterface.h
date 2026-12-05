@@ -149,6 +149,8 @@ private:
     Q_SLOT void onNotificationReplyRequested(int notificationId, const QString& text);
     Q_SLOT void notifyReplyFailed(const QString& context, const QString& error);
     Q_SLOT void handleButtonPressed(int presses);
+    Q_SLOT void handleIntent(const QString& action, const QStringList& extras);
+    void runCustomScript(const QStringList& args);
     Q_SLOT void onEventTimer();
     Q_SLOT void backgroundActivityStateChanged();
 

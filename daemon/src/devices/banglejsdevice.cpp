@@ -35,6 +35,7 @@ Amazfish::Features BangleJSDevice::supportedFeatures() const
         | Amazfish::Feature::FEATURE_ALERT
         | Amazfish::Feature::FEATURE_EVENT_REMINDER
         | Amazfish::Feature::FEATURE_MUSIC_CONTROL
+        | Amazfish::Feature::FEATURE_INTENTS
         // | Amazfish::Feature::FEATURE_BUTTON_ACTION
         | Amazfish::Feature::FEATURE_SCREENSHOT
         // | Amazfish::Feature::FEATURE_FILE_INSTALL
@@ -624,6 +625,13 @@ void BangleJSDevice::handleRxJson(const QJsonObject &json)
 
 //            emit deviceEvent(AbstractDevice::EVENT_APP_MUSIC);
 
+    } else if (t == "intent") { // Android intent in Gadgetbridge, the custom script here
+        QStringList extras;
+        QJsonObject extra = json.value("extra").toObject();
+        for (auto it = extra.begin(); it != extra.end(); ++it) {
+            extras << it.key() + "=" + it.value().toVariant().toString();
+        }
+        emit intentRequested(json.value("action").toString(), extras);
     } else if (t == "call") { // answer from the call screen on the watch
         QString answer = json.value("n").toString();
         if (answer == "ACCEPT") {
