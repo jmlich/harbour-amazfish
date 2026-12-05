@@ -980,6 +980,16 @@ QString BangleJSDevice::activityRecordsToTcx()
 
     out << "<Track>" << endl;
 
+    // One altitude source per record, as the workout values use: the barometer when the watch logged it (GPS
+    // altitude is less exact, and mixing both makes false ascents), else the GPS altitude
+    bool barometerAltitude = false;
+    for (const BangleActTrkRecord& record : m_activityRecords) {
+        if (record.barometerAltitude() != 0) {
+            barometerAltitude = true;
+            break;
+        }
+    }
+
     foreach (const BangleActTrkRecord &record, m_activityRecords) {
         out << "<Trackpoint>" << endl;
         QDateTime dt = record.time();
@@ -992,9 +1002,11 @@ QString BangleJSDevice::activityRecordsToTcx()
             out << "    <LatitudeDegrees>" << record.latitude() << "</LatitudeDegrees>" << endl;
             out << "    <LongitudeDegrees>" << record.longitude() << "</LongitudeDegrees>" << endl;
             out << "  </Position>" << endl;
-            out << "  <AltitudeMeters>" << record.altitude() << "</AltitudeMeters>" << endl;
-        } else if (!m_summary.hasBaseLocation() && record.barometerAltitude() != 0) {
-            // barometer only without any GPS; mixed with GPS altitude it makes false ascents
+            if (!barometerAltitude) {
+                out << "  <AltitudeMeters>" << record.altitude() << "</AltitudeMeters>" << endl;
+            }
+        }
+        if (barometerAltitude && record.barometerAltitude() != 0) {
             out << "  <AltitudeMeters>" << record.barometerAltitude() << "</AltitudeMeters>" << endl;
         }
         if (record.heartRate() != 0) {
