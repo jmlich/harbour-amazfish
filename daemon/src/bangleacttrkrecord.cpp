@@ -105,6 +105,20 @@ BangleActTrkRecord BangleActTrkRecord::fromCsvRow(const QStringList &c)
         r.setActivity(QJsonDocument::fromJson(value.toUtf8()).object().value("activity").toString());
     }
 
+    // Recorder column "GPS quality". A fix with a large HDOP (about 5 m each) or from fewer than 4 satellites can be
+    // far off, in altitude even more: keep the row, without the position
+    if (has(m_columns.hdop) && !c.at(m_columns.hdop).isEmpty()) {
+        r.setHdop(c.at(m_columns.hdop).toDouble());
+    }
+    if (has(m_columns.satellites) && !c.at(m_columns.satellites).isEmpty()) {
+        r.setSatellites(c.at(m_columns.satellites).toInt());
+    }
+    if (r.hdop() > 5.0 || (r.satellites() > 0 && r.satellites() < 4)) {
+        r.setLatitude(0.0);
+        r.setLongitude(0.0);
+        r.setAltitude(0.0);
+    }
+
     return r;
 }
 
@@ -147,6 +161,10 @@ void BangleActTrkRecord::fromCsvHeader(const QStringList &header)
             m_columns.longitude = i;
         } else if (name == "Altitude") {
             m_columns.altitude = i;
+        } else if (name == "HDOP") {
+            m_columns.hdop = i;
+        } else if (name == "Satellites") {
+            m_columns.satellites = i;
         } else if (name == "Heartrate") {
             m_columns.heartRate = i;
         } else if (name == "Confidence") {
@@ -183,6 +201,8 @@ void BangleActTrkRecord::setBarometerAltitude(double value) { m_barometerAltitud
 void BangleActTrkRecord::setLatitude(double value) { m_latitude = value; }
 void BangleActTrkRecord::setLongitude(double value) { m_longitude = value; }
 void BangleActTrkRecord::setAltitude(double value) { m_altitude = value; }
+void BangleActTrkRecord::setHdop(double value) { m_hdop = value; }
+void BangleActTrkRecord::setSatellites(int value) { m_satellites = value; }
 
 void BangleActTrkRecord::setActivity(const QString &activity) { m_activity = activity; }
 
@@ -209,6 +229,8 @@ double BangleActTrkRecord::barometerAltitude() const { return m_barometerAltitud
 double BangleActTrkRecord::latitude() const { return m_latitude; }
 double BangleActTrkRecord::longitude() const { return m_longitude; }
 double BangleActTrkRecord::altitude() const { return m_altitude; }
+double BangleActTrkRecord::hdop() const { return m_hdop; }
+int BangleActTrkRecord::satellites() const { return m_satellites; }
 
 QString BangleActTrkRecord::activity() const { return m_activity; }
 
@@ -237,7 +259,9 @@ QDebug operator<<(QDebug dbg, const BangleActTrkRecord &r)
                   << ", gps=("
                   << r.latitude() << ", "
                   << r.longitude() << ", "
-                  << r.altitude() << "m)"
+                  << r.altitude() << "m, hdop "
+                  << r.hdop() << ", "
+                  << r.satellites() << " sat)"
                   << ")";
     return dbg;
 }

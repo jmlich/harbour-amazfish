@@ -37,6 +37,8 @@ public:
     double latitude() const;
     double longitude() const;
     double altitude() const;
+    double hdop() const;
+    int satellites() const;
 
     QString activity() const;
 
@@ -66,6 +68,8 @@ public:
     void setLatitude(double value);
     void setLongitude(double value);
     void setAltitude(double value);
+    void setHdop(double value);
+    void setSatellites(int value);
 
     void setActivity(const QString &activity);
 
@@ -94,6 +98,8 @@ private:
     double m_latitude;
     double m_longitude;
     double m_altitude;
+    double m_hdop = 0.0;
+    int m_satellites = 0;
 
     QString m_activity;
 
@@ -120,6 +126,8 @@ private:
         int latitude = -1;
         int longitude = -1;
         int altitude = -1;
+        int hdop = -1;
+        int satellites = -1;
 
         int metadata = -1;
         int count = 0;
