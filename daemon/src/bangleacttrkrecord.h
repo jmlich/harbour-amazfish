@@ -129,8 +129,7 @@ private:
         int hdop = -1;
         int satellites = -1;
 
-        int metadata = -1;
-        int count = 0;
+        int activity = -1;
     };
     static CsvColumns m_columns;
 
