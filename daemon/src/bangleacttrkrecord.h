@@ -121,8 +121,7 @@ private:
         int longitude = -1;
         int altitude = -1;
 
-        int metadata = -1;
-        int count = 0;
+        int activity = -1;
     };
     static CsvColumns m_columns;
 

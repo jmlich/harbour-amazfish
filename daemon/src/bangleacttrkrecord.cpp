@@ -1,7 +1,5 @@
 #include "bangleacttrkrecord.h"
 #include <QDebug>
-#include <QJsonDocument>
-#include <QJsonObject>
 
 BangleActTrkRecord::BangleActTrkRecord()
     : m_heartRate(0),
@@ -93,16 +91,9 @@ BangleActTrkRecord BangleActTrkRecord::fromCsvRow(const QStringList &c)
         r.setAltitude(c.at(m_columns.altitude).toDouble());
     }
 
-    // Recorder writes {activity:"Cycling"} as "{\"activity\":\"Cycling\"}" in the first row only; its commas are not
-    // escaped, so the value takes the extra fields of the row
-    if (has(m_columns.metadata) && !c.at(m_columns.metadata).isEmpty()) {
-        int fields = 1 + qMax(0, c.size() - m_columns.count);
-        QString value = QStringList(c.mid(m_columns.metadata, fields)).join(',');
-        if (value.startsWith('"') && value.endsWith('"')) {
-            value = value.mid(1, value.size() - 2);
-        }
-        value.replace("\\\"", "\"");
-        r.setActivity(QJsonDocument::fromJson(value.toUtf8()).object().value("activity").toString());
+    // Workout type from the Workout Picker app, for example "Cycling", in every row
+    if (has(m_columns.activity)) {
+        r.setActivity(c.at(m_columns.activity).trimmed());
     }
 
     return r;
@@ -114,7 +105,6 @@ BangleActTrkRecord::CsvColumns BangleActTrkRecord::m_columns;
 void BangleActTrkRecord::fromCsvHeader(const QStringList &header)
 {
     m_columns = CsvColumns(); // reset
-    m_columns.count = header.size();
 
     for (int i = 0; i < header.size(); ++i) {
         const QString name = header.at(i).trimmed();
@@ -153,8 +143,8 @@ void BangleActTrkRecord::fromCsvHeader(const QStringList &header)
             m_columns.confidence = i;
         } else if (name == "Source") {
             m_columns.source = i;
-        } else if (name == "Metadata") {
-            m_columns.metadata = i;
+        } else if (name == "Activity") {
+            m_columns.activity = i;
         }
     }
 }
