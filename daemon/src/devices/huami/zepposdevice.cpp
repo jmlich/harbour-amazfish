@@ -22,6 +22,8 @@
 #include "hrmservice.h"
 #include "amazfishconfig.h"
 
+#include "zeppos/zepposhttpservice.h"
+
 #include <QDebug>
 
 ZeppOSDevice::ZeppOSDevice(const QString &pairedName, QObject *parent) : HuamiDevice(pairedName, parent)
@@ -49,6 +51,9 @@ ZeppOSDevice::ZeppOSDevice(const QString &pairedName, QObject *parent) : HuamiDe
 
     m_heartRateService = new ZeppOsHeartRateService(this);
     m_zosServiceMap[m_heartRateService->endpoint()] = m_heartRateService;
+
+    m_httpService = new ZeppOsHttpService(this);
+    m_zosServiceMap[m_httpService->endpoint()] = m_httpService;
 
     m_timeService = new ZeppOsTimeService(this);
     m_zosServiceMap[m_timeService->endpoint()] = m_timeService;

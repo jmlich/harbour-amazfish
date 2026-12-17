@@ -45,6 +45,7 @@ set(SOURCES
 ./src/devices/huami/zeppos/zepposstepsservice.cpp
 ./src/devices/huami/zeppos/huami2021handler.cpp
 ./src/devices/huami/zeppos/zepposheartrateservice.cpp
+./src/devices/huami/zeppos/zepposhttpservice.cpp
 ./src/devices/huami/zeppos/zepposactivitysummaryparser.cpp
 ./src/devices/huami/zeppos/zepposactivitydetailparser.cpp
 ./src/devices/huami/zeppos/zeppostimeservice.cpp
@@ -201,6 +202,7 @@ set(HEADERS
 ./src/devices/huami/zeppos/zepposbatteryservice.h
 ./src/devices/huami/zeppos/zepposstepsservice.h
 ./src/devices/huami/zeppos/zepposheartrateservice.h
+./src/devices/huami/zeppos/zepposhttpservice.h
 ./src/devices/huami/zeppos/huami2021handler.h
 ./src/devices/huami/zeppos/picoproto.h
 ./src/devices/huami/zeppos/zepposactivitysummaryparser.h
