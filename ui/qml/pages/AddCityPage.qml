@@ -59,6 +59,12 @@ PagePL {
             id: citymodel
         }
 
+        // Every search sends the text to the weather provider, so wait until the user stops typing
+        Timer {
+            id: searchTimer
+            interval: 1000
+            onTriggered: citymodel.search(searchField.text)
+        }
 
         Row {
             anchors.left: parent.left
@@ -111,8 +117,10 @@ PagePL {
         SearchFieldPL {
             id: searchField
             width: parent.width
-            onTextChanged: {
-                citymodel.search(text)
+            onTextChanged: searchTimer.restart()
+            onSearch: {
+                searchTimer.stop();
+                citymodel.search(text);
             }
         }
 
