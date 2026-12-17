@@ -57,6 +57,14 @@ City * CurrentWeather::city() const
 void CurrentWeather::setCity(City *c)
 {
     m_city = c;
+
+    // The watches need a city to show the weather, so stop the running request
+    if (!m_city && m_reply) {
+        m_reply->disconnect();
+        m_reply->abort();
+        m_reply->deleteLater();
+        m_reply = nullptr;
+    }
 }
 
 qreal CurrentWeather::temperature() const

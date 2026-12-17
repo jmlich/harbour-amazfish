@@ -744,6 +744,8 @@ void DeviceInterface::onCitiesChanged()
 {
     if (m_cityManager.cities().count() > 0) {
         m_currentWeather.setCity(qobject_cast<City*>(m_cityManager.cities().at(0)));
+    } else {
+        m_currentWeather.setCity(nullptr);
     }
 }
 
@@ -993,9 +995,7 @@ void DeviceInterface::updateCalendar()
 void DeviceInterface::reloadCities()
 {
     m_cityManager.loadCities();
-    if (m_cityManager.cities().count() > 0) {
-        m_currentWeather.setCity(qobject_cast<City*>(m_cityManager.cities().at(0)));
-    }
+    onCitiesChanged();
 }
 
 void DeviceInterface::enableFeature(int feature)

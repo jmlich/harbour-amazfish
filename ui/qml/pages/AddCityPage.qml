@@ -42,6 +42,7 @@ PagePL {
 
     onCurrentCityChanged: {
         if ((cityManager == null) || (cityManager.cities.length <= 0)) {
+            weather.setCity(null)
             return
         }
         weather.setCity(cityManager.cities[0])
@@ -72,16 +73,28 @@ PagePL {
 
             LabelPL {
                 id: temperatureLabel
+                visible: page.currentCity !== ""
                 text: (weather.weatherIcon !== "") ? (Math.round(weather.temperature-273.15) + "˚C") : ""
                 width: parent.width * 0.15
 
             }
 
             IconPL {
+                visible: page.currentCity !== ""
                 source: (weather.weatherIcon !== "") ? owmIconToLocal(weather.weatherIcon) : ""
                 height: temperatureLabel.height
             }
 
+        }
+
+        ButtonPL {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: page.currentCity !== ""
+            text: qsTr("Remove location")
+            onClicked: {
+                cityManager.removeAllCities();
+                DaemonInterfaceInstance.reloadCities();
+            }
         }
 
         SearchFieldPL {
