@@ -97,6 +97,17 @@ PagePL {
             }
         }
 
+        LabelPL {
+            anchors {
+                left: parent.left
+                right: parent.right
+                margins: styler.themeHorizontalPageMargin
+            }
+            text: qsTr("The city and your IP address are sent to OpenWeather. For more privacy, choose a larger city nearby.")
+            font.pixelSize: styler.themeFontSizeSmall
+            wrapMode: Text.WordWrap
+        }
+
         SearchFieldPL {
             id: searchField
             width: parent.width
