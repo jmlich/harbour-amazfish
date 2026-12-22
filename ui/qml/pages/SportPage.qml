@@ -255,10 +255,9 @@ PagePL {
             GraphData {
                 id: altitudeGraph
 
-                anchors.top: mapButton.bottom
-                anchors.topMargin: styler.themePaddingSmall
+                anchors.top: parent.top
                 graphTitle: qsTr("Altitude")
-                graphHeight: altitudeArea.height - mapButton.height - 3 * styler.themeItemSizeSmall
+                graphHeight: altitudeArea.height - 3 * styler.themeItemSizeSmall
                 axisX.grid: 2
                 axisY.units: T.translateSportUnit("meters")
                 valueConverter: function(value) {
@@ -274,6 +273,7 @@ PagePL {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
+                anchors.topMargin: styler.themePaddingSmall
                 width: mapLabel.width + 2 * styler.themePaddingLarge
                 height: mapLabel.height + styler.themePaddingLarge
                 radius: height / 2
