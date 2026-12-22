@@ -912,8 +912,6 @@ bool BangleJSDevice::saveSportData() {
 
 
     bool positionValid = false;
-    double maxAlt = -10000;
-    double minAlt =  10000;
     double minLatitude  =  360;
     double minLongitude =  360;
     double maxLatitude  = -360;
@@ -945,8 +943,6 @@ bool BangleJSDevice::saveSportData() {
             continue;
         }
         positionValid = true;
-        maxAlt = std::max(maxAlt, record.altitude());
-        minAlt = std::min(minAlt, record.altitude());
         maxLatitude  = std::max(maxLatitude,  record.latitude());
         minLatitude  = std::min(minLatitude,  record.latitude());
         maxLongitude = std::max(maxLongitude, record.longitude());
@@ -967,9 +963,6 @@ bool BangleJSDevice::saveSportData() {
         m_summary.setBaseLatitude(sumLat/count);
         m_summary.setBaseLongitude(sumLon/count);
         m_summary.setBaseAltitude(sumAlt/count);
-        m_summary.addMetaData("maxAltitude", QString::number(maxAlt), "meters");
-        m_summary.addMetaData("minAltitude", QString::number(minAlt), "meters");
-        m_summary.addMetaData("avgAltitude", QString::number(sumAlt/count), "meters");
     }
 
 
