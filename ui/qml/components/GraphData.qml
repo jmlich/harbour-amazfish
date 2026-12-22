@@ -41,6 +41,7 @@ Item {
     property real lastZ: 0.0
 
     property var valueConverter
+    property var xLabelConverter // for an X axis that is not a time
     property bool valueTotal: false
 
     property int graphHeight: 250
@@ -118,7 +119,7 @@ Item {
         if (scale) {
             maxY = suggestedMaxY;
         }
-        doubleAxisXLables = ((maxX - minX) > 129600); // 1,5 days
+        doubleAxisXLables = !xLabelConverter && ((maxX - minX) > 129600); // 1,5 days
 
         calculateLineWidth();
 
@@ -134,6 +135,9 @@ Item {
     }
 
     function createXLabel(value) {
+        if (xLabelConverter) {
+            return xLabelConverter(value);
+        }
         var d = new Date(value*1000);
         return Qt.formatDateTime(d, axisX.mask);
     }
@@ -194,7 +198,8 @@ Item {
             Repeater {
                 model: noData ? 0 : (axisX.grid + 1)
                 delegate: LabelPL {
-                    text: createXLabel(points[Math.round((index / axisX.grid ) * (points.length - 1))].x)
+                    text: xLabelConverter ? createXLabel(minX + (maxX - minX) * index / axisX.grid)
+                                          : createXLabel(points[Math.round((index / axisX.grid ) * (points.length - 1))].x)
 
                     anchors {
                         top: parent.bottom
