@@ -710,6 +710,9 @@ void BangleJSDevice::handleRxJson(const QJsonObject &json)
             }
             setOperationRunning(false);
         }
+    } else if (t == "act" && !json.contains("hrm") && !json.contains("stp")) {
+        // sleeplog sends {"t":"act","act":"activity","ts":...} without hrm and stp; it is not a health record
+        qDebug() << "Sleep state:" << json.value("act").toString();
     } else if (t == "hrv") {
         // {"t":"hrv","ts":1763868000000,"hrv":42} one RMSSD reading in ms from the hrvtracking app
         Database::HrvRecord record;
@@ -718,9 +721,6 @@ void BangleJSDevice::handleRxJson(const QJsonObject &json)
         if (record.value > 0) {
             Database::storeHrvRecords({ record });
         }
-    } else if (t == "act" && !json.contains("hrm") && !json.contains("stp")) {
-        // sleeplog sends {"t":"act","act":"activity","ts":...} without hrm and stp; it is not a health record
-        qDebug() << "Sleep state:" << json.value("act").toString();
     } else if (t == "act") {
 
         qint64 ts = json.value("ts").toVariant().toLongLong(); // timestamp in ms
