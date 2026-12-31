@@ -151,6 +151,7 @@ set(SOURCES
 ./src/services/uartservice.cpp
 ./src/transliterator.cpp
 ./src/typeconversion.cpp
+./src/workoutmetrics.cpp
 ./src/ecdh/ecdh.c
 )
 
@@ -310,6 +311,7 @@ set(HEADERS
 ./src/services/uartservice.h
 ./src/transliterator.h
 ./src/typeconversion.h
+./src/workoutmetrics.h
 ./src/ecdh/ecdh.h
 )
 

@@ -241,6 +241,7 @@ private:
     bool saveSportData();
     QString activityRecordsToGpx();
     QString activityRecordsToTcx();
+    void fillWorkoutMetrics();
 
     QTimer m_navigationTimer; // merges the calls for one maneuver
     QString m_navigationAction;
