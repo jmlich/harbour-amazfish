@@ -1,15 +1,18 @@
 #ifndef BANGLEJSDEVICE_H
 #define BANGLEJSDEVICE_H
 
-#include <optional>
-#include <map>
-#include <QObject>
-#include <QTimer>
 #include "abstractdevice.h"
-#include "activitysample.h"
 #include "activitykind.h"
+#include "activitysample.h"
 #include "activitysummary.h"
 #include "bangleacttrkrecord.h"
+#include "bangleappinfo.h"
+#include "bangleappinstaller.h"
+#include "banglefirmwareinfo.h"
+#include <QObject>
+#include <QTimer>
+#include <map>
+#include <optional>
 
 class BangleJSDevice : public AbstractDevice
 {
@@ -185,6 +188,7 @@ public:
     void prepareFirmwareDownload(const AbstractFirmwareInfo *info) override;
     void startDownload() override;
     AbstractFirmwareInfo *firmwareInfo(const QByteArray &bytes, const QString &path) override;
+    QVariantMap settingsPages() const override;
 
     //Music
     void setMusicStatus(bool playing, const QString &title, const QString &artist, const QString &album, int duration = 0, int position = 0) override;
@@ -251,6 +255,15 @@ private:
 
     QNetworkAccessManager *m_manager;
     void networkReply();
+
+    // App store: the app chosen on the install page (owned by DeviceInterface) and the apps on the watch
+    const BangleAppInfo* m_appInfo = nullptr;
+    const BangleFirmwareInfo* m_firmwareInfo = nullptr; // a firmware chosen on the install page, the same way
+    bool m_firmwareRunning = false; // the watch restarts at the end, no app list
+    BangleAppInstaller* m_appInstaller = nullptr;
+    QString m_installedApps;
+    bool m_loadAfterAppList = false; // restart the watch after an install, once the app list is read
+    void requestInstalledApps();
 
     void setTime();
     void setUserGoal(uint steps);

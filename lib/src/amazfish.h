@@ -47,7 +47,8 @@ public:
         INFO_SPO2,
         INFO_TEMPERATURE,
         INFO_HUMIDITY,
-        INFO_VOLTAGE
+        INFO_VOLTAGE,
+        INFO_INSTALLED_APPS // JSON array of the apps on the watch (Bangle.js)
     };
     Q_ENUM(Info)
 
