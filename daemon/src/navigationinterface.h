@@ -20,7 +20,8 @@ public:
 signals:
 
     void runningChanged(bool);
-    void navigationChanged(const QString& icon, const QString& narrative, const QString &manDisk, int percent);
+    void navigationChanged(const QString& icon, const QString& narrative, const QString& manDisk, int percent,
+        const QString& street);
 
 private:
     QDBusInterface *iface = nullptr;
@@ -33,11 +34,13 @@ private:
     Q_SLOT void slot_runningChanged();
     Q_SLOT void slot_iconChanged();
     Q_SLOT void slot_manDistChanged();
+    Q_SLOT void slot_streetChanged();
 
     bool m_running = false;
     QString m_icon;
     QString m_narrative;
     QString m_manDist;
+    QString m_street; // name of the street of the next maneuver, can be empty
     int m_progress = 0;
 };
 
