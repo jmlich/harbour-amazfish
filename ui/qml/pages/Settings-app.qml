@@ -178,6 +178,14 @@ PagePL {
             }
         }
 
+        TextSwitchPL {
+            id: chkAllowIntents
+            visible: supportsFeatureRefresh(Amazfish.FEATURE_INTENTS)
+
+            width: parent.width
+            text: qsTr("Watch apps can run the custom script")
+        }
+
         ButtonPL {
             anchors.horizontalCenter: parent.horizontalCenter
             text: qsTr("Button Actions")
@@ -211,6 +219,7 @@ PagePL {
         chkNavigationNotification.checked = AmazfishConfig.appNavigationNotification;
         chkSimulateEventSupport.checked = AmazfishConfig.appSimulateEventSupport;
         chkTransliterate.checked = AmazfishConfig.appTransliterate;
+        chkAllowIntents.checked = AmazfishConfig.appAllowIntents;
 
         chkServiceEnabled.checked = serviceEnabledState;
         _ready = true;
@@ -227,6 +236,7 @@ PagePL {
         AmazfishConfig.appNavigationNotification = chkNavigationNotification.checked;
         AmazfishConfig.appSimulateEventSupport = chkSimulateEventSupport.checked;
         AmazfishConfig.appTransliterate = chkTransliterate.checked ;
+        AmazfishConfig.appAllowIntents = chkAllowIntents.checked;
     }
 
 }
