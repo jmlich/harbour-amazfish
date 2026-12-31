@@ -104,6 +104,10 @@ BangleActTrkRecord BangleActTrkRecord::fromCsvRow(const QStringList &c)
         r.setLongitude(0.0);
         r.setAltitude(0.0);
     }
+    // Workout type from the Workout Picker app, for example "Cycling", in every row
+    if (has(m_columns.activity)) {
+        r.setActivity(c.at(m_columns.activity).trimmed());
+    }
 
     return r;
 }
@@ -156,6 +160,8 @@ void BangleActTrkRecord::fromCsvHeader(const QStringList &header)
             m_columns.confidence = i;
         } else if (name == "Source") {
             m_columns.source = i;
+        } else if (name == "Activity") {
+            m_columns.activity = i;
         }
     }
 }
@@ -187,6 +193,8 @@ void BangleActTrkRecord::setAltitude(double value) { m_altitude = value; }
 void BangleActTrkRecord::setHdop(double value) { m_hdop = value; }
 void BangleActTrkRecord::setSatellites(int value) { m_satellites = value; }
 
+void BangleActTrkRecord::setActivity(const QString &activity) { m_activity = activity; }
+
 QDateTime BangleActTrkRecord::time() const { return m_time; }
 
 int BangleActTrkRecord::heartRate() const { return m_heartRate; }
@@ -212,6 +220,8 @@ double BangleActTrkRecord::longitude() const { return m_longitude; }
 double BangleActTrkRecord::altitude() const { return m_altitude; }
 double BangleActTrkRecord::hdop() const { return m_hdop; }
 int BangleActTrkRecord::satellites() const { return m_satellites; }
+
+QString BangleActTrkRecord::activity() const { return m_activity; }
 
 bool BangleActTrkRecord::isValid() const { return m_time.isValid(); }
 

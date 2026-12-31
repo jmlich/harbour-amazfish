@@ -40,6 +40,8 @@ public:
     double hdop() const;
     int satellites() const;
 
+    QString activity() const;
+
     bool isValid() const;
 
 
@@ -69,6 +71,9 @@ public:
     void setHdop(double value);
     void setSatellites(int value);
 
+    void setActivity(const QString &activity);
+
+
 private:
     QDateTime m_time;
 
@@ -96,6 +101,8 @@ private:
     double m_hdop = 0.0;
     int m_satellites = 0;
 
+    QString m_activity;
+
     struct CsvColumns {
         int time = -1;
         int heartRate = -1;
@@ -121,6 +128,8 @@ private:
         int altitude = -1;
         int hdop = -1;
         int satellites = -1;
+
+        int activity = -1;
     };
     static CsvColumns m_columns;
 
